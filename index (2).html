@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NJ School Explorer</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --text: #18212f;
+      --muted: #5d6b82;
+      --line: #d9e2ef;
+      --brand: #0b5cab;
+      --brand-2: #0e7a6d;
+      --soft: #eaf2fb;
+      --soft-2: #eef7f5;
+      --shadow: 0 10px 30px rgba(18, 38, 63, 0.08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      padding: 28px 24px 18px;
+      background: linear-gradient(135deg, #0b5cab, #0e7a6d);
+      color: #fff;
+    }
+    h1 { margin: 0 0 8px; font-size: 2rem; }
+    .subhead { max-width: 980px; line-height: 1.45; opacity: 0.95; }
+    .app {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      padding: 20px 24px 28px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .sidebar { padding: 18px; position: sticky; top: 16px; }
+    .main { display: grid; gap: 18px; }
+    .label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+    input, select, button, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    button {
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #eef4fb;
+      color: var(--brand);
+      border: 1px solid #d5e4f8;
+    }
+    .stack { display: grid; gap: 14px; }
+    .count { color: var(--muted); font-size: 0.92rem; }
+    .selected-school {
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+      flex-wrap: wrap;
+    }
+    .school-title { margin: 0; font-size: 1.7rem; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      background: var(--soft);
+      color: var(--brand);
+      font-weight: 600;
+    }
+    .meta-grid, .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .meta-card, .stat-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fff;
+    }
+    .meta-card div:first-child, .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+    .section {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+    .section h2 { margin: 0; font-size: 1.1rem; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .narrative-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .narrative-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fcfdff;
+    }
+    .narrative-card h3 { margin: 0 0 8px; font-size: 0.95rem; }
+    .narrative-card p { margin: 0; line-height: 1.5; color: #304055; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab {
+      width: auto;
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: #f2f6fb;
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+    .tab.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e7edf6; text-align: left; vertical-align: top; }
+    th { background: #f7fafe; font-size: 0.88rem; position: sticky; top: 0; }
+    .chat-shell {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 12px;
+      min-height: 540px;
+    }
+    .chat-log {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fbfdff;
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+      max-height: 460px;
+      overflow: auto;
+    }
+    .msg {
+      border-radius: 14px;
+      padding: 12px 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .msg.user { background: #edf4ff; margin-left: 32px; }
+    .msg.bot { background: #f7fafc; margin-right: 32px; }
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .example {
+      width: auto;
+      background: #f5f8fc;
+      color: var(--brand);
+      border: 1px solid #dbe7f7;
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+    }
+    .footer-note { color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+    .hidden { display: none !important; }
+    @media (max-width: 1080px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>NJ School Explorer</h1>
+    <div class="subhead">
+      Search, filter, and chat with school-level data from the uploaded workbook. This version runs fully in the browser, so it can be hosted on GitHub Pages without a server.
+    </div>
+  </header>
+
+  <div class="app">
+    <aside class="panel sidebar stack">
+      <div>
+        <div class="label">County</div>
+        <select id="countyFilter"></select>
+      </div>
+      <div>
+        <div class="label">School search</div>
+        <input id="schoolSearch" type="text" placeholder="Type a school, district, or county" />
+      </div>
+      <div>
+        <div class="label">Choose school</div>
+        <select id="schoolSelect" size="18" style="height: 420px;"></select>
+      </div>
+      <div class="count" id="schoolCount"></div>
+      <button class="secondary" id="randomSchoolBtn" type="button">Jump to a random school</button>
+      <div class="footer-note">
+        Hosting note: upload <strong>index.html</strong> and <strong>school_data.json</strong> to the same GitHub Pages folder.
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="panel selected-school">
+        <div class="title-row">
+          <div>
+            <h2 class="school-title" id="schoolTitle">Loading...</h2>
+            <div id="schoolSubtitle" class="count"></div>
+          </div>
+          <div class="pill" id="schoolBadge">School profile</div>
+        </div>
+        <div class="meta-grid" id="metaGrid"></div>
+      </section>
+
+      <section class="panel section">
+        <div class="section-head">
+          <h2>Snapshot</h2>
+          <div class="count">Auto-generated from the selected school</div>
+        </div>
+        <div class="cards" id="statsCards"></div>
+      </section>
+
+      <section class="panel section">
+        <div class="section-head">
+          <h2>School story</h2>
+          <div class="count">Narrative fields from the workbook</div>
+        </div>
+        <div class="narrative-grid" id="narrativeGrid"></div>
+      </section>
+
+      <section class="panel section chat-shell">
+        <div class="section-head">
+          <h2>Chat with this school</h2>
+          <div class="count">Works on the selected school only</div>
+        </div>
+        <div class="examples" id="examplePrompts"></div>
+        <div class="chat-log" id="chatLog"></div>
+        <div class="stack">
+          <textarea id="chatInput" placeholder="Ask a question like: What is total enrollment? How did this school do in ELA and math? What does the narrative say about programs or climate?"></textarea>
+          <button id="askBtn" type="button">Ask</button>
+        </div>
+      </section>
+
+      <section class="panel section">
+        <div class="section-head">
+          <h2>Data tables</h2>
+          <div class="count">Sheet-level rows for the selected school</div>
+        </div>
+        <div class="tabs" id="tabs"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr id="tableHead"></tr></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      data: null,
+      filteredSchools: [],
+      selectedSchoolId: null,
+      activeSheet: null
+    };
+
+    const els = {
+      countyFilter: document.getElementById('countyFilter'),
+      schoolSearch: document.getElementById('schoolSearch'),
+      schoolSelect: document.getElementById('schoolSelect'),
+      schoolCount: document.getElementById('schoolCount'),
+      randomSchoolBtn: document.getElementById('randomSchoolBtn'),
+      schoolTitle: document.getElementById('schoolTitle'),
+      schoolSubtitle: document.getElementById('schoolSubtitle'),
+      schoolBadge: document.getElementById('schoolBadge'),
+      metaGrid: document.getElementById('metaGrid'),
+      statsCards: document.getElementById('statsCards'),
+      narrativeGrid: document.getElementById('narrativeGrid'),
+      examplePrompts: document.getElementById('examplePrompts'),
+      chatLog: document.getElementById('chatLog'),
+      chatInput: document.getElementById('chatInput'),
+      askBtn: document.getElementById('askBtn'),
+      tabs: document.getElementById('tabs'),
+      tableHead: document.getElementById('tableHead'),
+      tableBody: document.getElementById('tableBody')
+    };
+
+    const narrativeLabels = {
+      Highlight1: 'Highlight 1',
+      Highlight2: 'Highlight 2',
+      Highlight3: 'Highlight 3',
+      Mission: 'Mission',
+      Awards: 'Awards',
+      Courses: 'Courses',
+      SportsNarrative: 'Sports',
+      Clubs: 'Clubs',
+      Programs: 'Programs',
+      Staff: 'Staff development',
+      Postsecondary: 'Postsecondary',
+      Supports: 'Supports',
+      Health: 'Health',
+      Parent: 'Parent engagement',
+      ClimateNarrative: 'Climate',
+      Facilities: 'Facilities',
+      SchoolSafety: 'School safety',
+      TechnologySTEM: 'Technology / STEM',
+      EarlyChildhood: 'Early childhood',
+      OtherInformation: 'Other information'
+    };
+
+    const exampleQuestions = [
+      'What is total enrollment?',
+      'Summarize ELA and math results.',
+      'What does the narrative say about programs?',
+      'Show racial and ethnic enrollment breakdown.',
+      'What does the data say about attendance?',
+      'What staff categories are listed?'
+    ];
+
+    function fmt(value) {
+      if (value === null || value === undefined || value === '') return '—';
+      if (typeof value === 'number') return Number.isInteger(value) ? value.toLocaleString() : value.toLocaleString(undefined, { maximumFractionDigits: 1 });
+      return String(value);
+    }
+
+    function normalize(text) {
+      return String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+
+    function currentSchool() {
+      return state.data.schools.find(s => s.id === state.selectedSchoolId);
+    }
+
+    function getRows(school, sheetName) {
+      return school?.sheets?.[sheetName] || [];
+    }
+
+    function buildFilters() {
+      const counties = [...new Set(state.data.schools.map(s => s.county).filter(Boolean))].sort();
+      els.countyFilter.innerHTML = `<option value="">All counties</option>` + counties.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      applySchoolFilter();
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function applySchoolFilter() {
+      const county = els.countyFilter.value;
+      const q = normalize(els.schoolSearch.value);
+      state.filteredSchools = state.data.schools.filter(s => {
+        const matchCounty = !county || s.county === county;
+        const hay = normalize(`${s.school} ${s.district} ${s.county}`);
+        const matchQuery = !q || hay.includes(q);
+        return matchCounty && matchQuery;
+      });
+
+      els.schoolSelect.innerHTML = state.filteredSchools
+        .map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.school)} — ${escapeHtml(s.district)}</option>`)
+        .join('');
+      els.schoolCount.textContent = `${state.filteredSchools.length.toLocaleString()} schools shown`;
+
+      const stillVisible = state.filteredSchools.some(s => s.id === state.selectedSchoolId);
+      if (!stillVisible && state.filteredSchools[0]) state.selectedSchoolId = state.filteredSchools[0].id;
+      if (state.selectedSchoolId) els.schoolSelect.value = state.selectedSchoolId;
+      renderSchool();
+    }
+
+    function renderSchool() {
+      const school = currentSchool();
+      if (!school) return;
+
+      els.schoolTitle.textContent = school.school || 'Unknown school';
+      els.schoolSubtitle.textContent = `${school.district || 'Unknown district'} · ${school.county || 'Unknown county'} County`;
+      els.schoolBadge.textContent = school.meta?.GRADESPAN ? `Grades ${school.meta.GRADESPAN}` : 'School profile';
+
+      const metaItems = [
+        ['Principal', school.meta?.PRINCIPAL_NAME],
+        ['Phone', school.meta?.PHONE],
+        ['Email', school.meta?.EMAIL],
+        ['Website', school.meta?.WEBSITE],
+        ['Address', [school.meta?.ADDRESS, school.meta?.CITY_STATE_ZIP].filter(Boolean).join(', ')]
+      ].filter(item => item[1]);
+
+      els.metaGrid.innerHTML = metaItems.map(([label, value]) => `
+        <div class="meta-card">
+          <div>${escapeHtml(label)}</div>
+          <div>${linkify(value)}</div>
+        </div>
+      `).join('');
+
+      renderStats(school);
+      renderNarrative(school);
+      renderTabs(school);
+      resetChat(school);
+    }
+
+    function linkify(value) {
+      const text = escapeHtml(value);
+      if (/^https?:\/\//i.test(value)) return `<a href="${escapeHtml(value)}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return `<a href="mailto:${escapeHtml(value)}">${text}</a>`;
+      return text;
+    }
+
+    function renderStats(school) {
+      const enrollment = getRows(school, 'EnrollmentTrendsbyGrade')[0] || {};
+      const ela = getRows(school, 'ELAParticipationPerformance')[0] || {};
+      const math = getRows(school, 'MathParticipationPerformance')[0] || {};
+      const chronic = getRows(school, 'ChronicAbsenteeism')[0] || {};
+      const accountability = getRows(school, 'AccountabilitySummary')[0] || {};
+
+      const cards = [
+        ['Enrollment', enrollment.Total],
+        ['ELA met/exceeded', ela['School: % of testers met/exceeded expecations']],
+        ['Math met/exceeded', math['School: % of testers met/exceeded expecations']],
+        ['Chronic absenteeism', chronic.Chronic_Abs_Pct],
+        ['Summative score', accountability['Summative Score']],
+        ['Targeted support', accountability['Requires Targeted Support']]
+      ];
+
+      els.statsCards.innerHTML = cards.map(([label, value]) => `
+        <div class="stat-card">
+          <div class="stat-label">${escapeHtml(label)}</div>
+          <div class="stat-value">${escapeHtml(fmt(value))}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderNarrative(school) {
+      const entries = Object.entries(school.narrative || {})
+        .filter(([key, value]) => narrativeLabels[key] && value)
+        .slice(0, 12);
+
+      els.narrativeGrid.innerHTML = entries.length
+        ? entries.map(([key, value]) => `
+            <div class="narrative-card">
+              <h3>${escapeHtml(narrativeLabels[key])}</h3>
+              <p>${escapeHtml(value)}</p>
+            </div>
+          `).join('')
+        : `<div class="count">No narrative fields found for this school.</div>`;
+    }
+
+    function renderTabs(school) {
+      const preferred = [
+        'EnrollmentTrendsbyGrade',
+        'EnrollmentByRacialEthnicGroup',
+        'StudentGrowthByGrade',
+        'ELAParticipationPerformance',
+        'MathParticipationPerformance',
+        'ScienceAssessmentSummaryByGrade',
+        'ChronicAbsenteeism',
+        'StaffCounts',
+        'AccountabilitySummary'
+      ];
+      const available = preferred.filter(name => getRows(school, name).length);
+      state.activeSheet = available.includes(state.activeSheet) ? state.activeSheet : available[0];
+      els.tabs.innerHTML = available.map(name => `
+        <button class="tab ${name === state.activeSheet ? 'active' : ''}" data-sheet="${escapeHtml(name)}" type="button">${escapeHtml(prettySheet(name))}</button>
+      `).join('');
+      [...els.tabs.querySelectorAll('.tab')].forEach(btn => btn.addEventListener('click', () => {
+        state.activeSheet = btn.dataset.sheet;
+        renderTabs(currentSchool());
+      }));
+      renderTable(school, state.activeSheet);
+    }
+
+    function prettySheet(name) {
+      return name
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .replace(/by/g, 'by ')
+        .replace(/Trends/g, 'Trends ')
+        .trim();
+    }
+
+    function renderTable(school, sheetName) {
+      const rows = getRows(school, sheetName);
+      if (!rows.length) {
+        els.tableHead.innerHTML = '<th>No data</th>';
+        els.tableBody.innerHTML = '<tr><td>No rows found.</td></tr>';
+        return;
+      }
+      const excluded = new Set(['CountyCode','CountyName','DistrictCode','DistrictName','SchoolCode','SchoolName']);
+      const columns = [...new Set(rows.flatMap(row => Object.keys(row)))].filter(c => !excluded.has(c));
+      els.tableHead.innerHTML = columns.map(c => `<th>${escapeHtml(c)}</th>`).join('');
+      els.tableBody.innerHTML = rows.slice(0, 200).map(row => `
+        <tr>${columns.map(c => `<td>${escapeHtml(fmt(row[c]))}</td>`).join('')}</tr>
+      `).join('');
+    }
+
+    function resetChat(school) {
+      els.chatLog.innerHTML = '';
+      addBotMessage(`You are viewing ${school.school}. Ask about enrollment, ELA, math, attendance, staff, accountability, or the narrative text.`);
+      els.examplePrompts.innerHTML = exampleQuestions.map(q => `<button type="button" class="example">${escapeHtml(q)}</button>`).join('');
+      [...els.examplePrompts.querySelectorAll('.example')].forEach(btn => btn.addEventListener('click', () => {
+        els.chatInput.value = btn.textContent;
+        askQuestion();
+      }));
+    }
+
+    function addUserMessage(text) {
+      const div = document.createElement('div');
+      div.className = 'msg user';
+      div.textContent = text;
+      els.chatLog.appendChild(div);
+      els.chatLog.scrollTop = els.chatLog.scrollHeight;
+    }
+
+    function addBotMessage(text) {
+      const div = document.createElement('div');
+      div.className = 'msg bot';
+      div.textContent = text;
+      els.chatLog.appendChild(div);
+      els.chatLog.scrollTop = els.chatLog.scrollHeight;
+    }
+
+    function askQuestion() {
+      const question = els.chatInput.value.trim();
+      if (!question) return;
+      addUserMessage(question);
+      const answer = answerQuestion(currentSchool(), question);
+      addBotMessage(answer);
+      els.chatInput.value = '';
+    }
+
+    function answerQuestion(school, question) {
+      const q = normalize(question);
+      if (!school) return 'No school selected.';
+
+      if (q.includes('enrollment') || q.includes('grades') || q.includes('student count')) {
+        return answerEnrollment(school);
+      }
+      if (q.includes('ela') || q.includes('english language arts') || q.includes('reading')) {
+        return answerAssessment(school, 'ELA');
+      }
+      if (q.includes('math')) {
+        return answerAssessment(school, 'Math');
+      }
+      if (q.includes('science')) {
+        return answerScience(school);
+      }
+      if (q.includes('attendance') || q.includes('absent') || q.includes('chronic')) {
+        return answerAttendance(school);
+      }
+      if (q.includes('staff') || q.includes('teacher') || q.includes('administrator')) {
+        return answerStaff(school);
+      }
+      if (q.includes('race') || q.includes('racial') || q.includes('ethnic') || q.includes('demographic')) {
+        return answerRaceEthnicity(school);
+      }
+      if (q.includes('accountability') || q.includes('targeted support') || q.includes('summative')) {
+        return answerAccountability(school);
+      }
+      if (q.includes('program') || q.includes('club') || q.includes('course') || q.includes('sports') || q.includes('mission') || q.includes('climate') || q.includes('safety')) {
+        return answerNarrative(school, q);
+      }
+      return keywordFallback(school, question);
+    }
+
+    function answerEnrollment(school) {
+      const row = getRows(school, 'EnrollmentTrendsbyGrade')[0];
+      if (!row) return 'No enrollment row was found for this school.';
+      const grades = ['GradePK','GradeKG','Grade01','Grade02','Grade03','Grade04','Grade05','Grade06','Grade07','Grade08','Grade09','Grade10','Grade11','Grade12']
+        .filter(key => row[key] !== null && row[key] !== undefined && row[key] !== 0)
+        .map(key => `${key.replace('Grade', '').replace('KG', 'K')}: ${fmt(row[key])}`);
+      return `Total enrollment is ${fmt(row.Total)}. Grade-level counts: ${grades.join(', ')}.`;
+    }
+
+    function answerAssessment(school, subject) {
+      const sheet = subject === 'ELA' ? 'ELAParticipationPerformance' : 'MathParticipationPerformance';
+      const row = getRows(school, sheet)[0];
+      if (!row) return `No ${subject} summary row was found for this school.`;
+      return `${subject} summary: ${fmt(row['School: % of testers met/exceeded expecations'])}% of testers met or exceeded expectations, based on ${fmt(row['Valid Scores'])} valid scores. Participation rate: ${fmt(row['% of Students taking test'])}%. District comparison: ${fmt(row['District: % of testers met/exceeded expectations'])}%. State comparison: ${fmt(row['State: % of testers met/exceeded expectations'])}%. Annual target result: ${fmt(row['Met Annual Target'])}.`;
+    }
+
+    function answerScience(school) {
+      const rows = getRows(school, 'ScienceAssessmentSummaryByGrade');
+      if (!rows.length) return 'No science summary rows were found for this school.';
+      const parts = rows.slice(0, 6).map(r => `${r['Grade'] || r['Grade/Subject'] || 'Grade'}: ${fmt(r['School % met or exceeded expectations'] || r['School: % of testers met/exceeded expecations'] || r['% testers met or exceeded expectations'])}`);
+      return `Science summary rows found: ${parts.join('; ')}.`;
+    }
+
+    function answerAttendance(school) {
+      const row = getRows(school, 'ChronicAbsenteeism')[0];
+      if (!row) return 'No chronic absenteeism row was found for this school.';
+      return `Chronic absenteeism: ${fmt(row.Chronic_Abs_Pct)}% (${fmt(row.Chronic_Abs_Count)} students). Target: ${fmt(row.Target)}. Met target: ${fmt(row.MetTarget)}. Corrective action plan required: ${fmt(row.RequiresCorrectiveActionPlan)}.`;
+    }
+
+    function answerStaff(school) {
+      const rows = getRows(school, 'StaffCounts');
+      if (!rows.length) return 'No staff count rows were found for this school.';
+      const parts = rows.slice(0, 10).map(r => `${r.StaffCategory}: ${fmt(r.School_TotalStaff)}`);
+      return `Staff categories listed for this school include ${parts.join('; ')}.`;
+    }
+
+    function answerRaceEthnicity(school) {
+      const row = getRows(school, 'EnrollmentByRacialEthnicGroup')[0];
+      if (!row) return 'No racial and ethnic enrollment row was found for this school.';
+      const excluded = new Set(['CountyCode','CountyName','DistrictCode','DistrictName','SchoolCode','SchoolName']);
+      const parts = Object.entries(row)
+        .filter(([k, v]) => !excluded.has(k) && v !== null && v !== undefined && v !== 0)
+        .map(([k, v]) => `${k}: ${fmt(v)}`);
+      return `Racial and ethnic enrollment breakdown: ${parts.join('; ')}.`;
+    }
+
+    function answerAccountability(school) {
+      const row = getRows(school, 'AccountabilitySummary')[0];
+      if (!row) return 'No accountability summary row was found for this school.';
+      return `Accountability summary: summative score ${fmt(row['Summative Score'])}; ELA proficiency ${fmt(row['ELA Proficiency'])}; math proficiency ${fmt(row['Math Proficiency'])}; ELA growth ${fmt(row['ELA Growth'])}; math growth ${fmt(row['Math Growth'])}; chronic absenteeism ${fmt(row['Chronic Absenteeism'])}; requires targeted support: ${fmt(row['Requires Targeted Support'])}.`;
+    }
+
+    function answerNarrative(school, q) {
+      const entries = Object.entries(school.narrative || {}).filter(([k,v]) => narrativeLabels[k] && v);
+      if (!entries.length) return 'No narrative fields were found for this school.';
+      const ranked = entries
+        .map(([key, value]) => ({ key, value, score: keywordScore(q, `${key} ${value}`) }))
+        .sort((a,b) => b.score - a.score);
+      const picked = ranked.filter(r => r.score > 0).slice(0, 3);
+      const use = picked.length ? picked : ranked.slice(0, 3);
+      return use.map(item => `${narrativeLabels[item.key]}: ${item.value}`).join('\n\n');
+    }
+
+    function keywordScore(q, text) {
+      const tokens = normalize(q).split(' ').filter(t => t.length > 2);
+      const hay = normalize(text);
+      return tokens.reduce((sum, t) => sum + (hay.includes(t) ? 1 : 0), 0);
+    }
+
+    function keywordFallback(school, question) {
+      const chunks = [];
+      Object.entries(school.narrative || {}).forEach(([key, value]) => {
+        if (narrativeLabels[key] && value) chunks.push({ label: narrativeLabels[key], text: value });
+      });
+      Object.entries(school.sheets || {}).forEach(([sheet, rows]) => {
+        rows.slice(0, 20).forEach(row => chunks.push({ label: prettySheet(sheet), text: JSON.stringify(row) }));
+      });
+      const ranked = chunks
+        .map(chunk => ({ ...chunk, score: keywordScore(question, `${chunk.label} ${chunk.text}`) }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3)
+        .filter(item => item.score > 0);
+      if (!ranked.length) {
+        return 'I could not find a strong direct match. Try asking about enrollment, ELA, math, science, attendance, staff, accountability, demographics, or programs.';
+      }
+      return ranked.map(item => `${item.label}: ${item.text}`).join('\n\n');
+    }
+
+    async function loadData() {
+      try {
+        const response = await fetch('./school_data.json');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        state.data = await response.json();
+        buildFilters();
+      } catch (error) {
+        els.schoolTitle.textContent = 'Could not load data';
+        els.schoolSubtitle.textContent = 'Make sure school_data.json is in the same folder as index.html.';
+        console.error(error);
+      }
+    }
+
+    els.countyFilter.addEventListener('change', applySchoolFilter);
+    els.schoolSearch.addEventListener('input', applySchoolFilter);
+    els.schoolSelect.addEventListener('change', () => {
+      state.selectedSchoolId = els.schoolSelect.value;
+      renderSchool();
+    });
+    els.randomSchoolBtn.addEventListener('click', () => {
+      if (!state.filteredSchools.length) return;
+      const pick = state.filteredSchools[Math.floor(Math.random() * state.filteredSchools.length)];
+      state.selectedSchoolId = pick.id;
+      els.schoolSelect.value = pick.id;
+      renderSchool();
+    });
+    els.askBtn.addEventListener('click', askQuestion);
+    els.chatInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) askQuestion();
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
